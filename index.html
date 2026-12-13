@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ColdSnap Plan is an offline winter emergency household triage and 72-hour preparedness planner.">
+  <meta name="color-scheme" content="light dark">
+  <title>ColdSnap Plan</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="engine.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#planner">Skip to planner</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand" aria-label="ColdSnap Plan home">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <path d="M24 4 42 17v25H6V17L24 4Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M24 15v18M15.2 19.5l17.6 9M32.8 19.5l-17.6 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <h1>ColdSnap Plan</h1>
+      </div>
+      <nav class="section-nav" aria-label="Page sections">
+        <a href="#planner">Planner</a>
+        <a href="#safety">Safety</a>
+        <a href="#checklist">Checklist</a>
+        <a href="#data-tools">Save</a>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">Dark theme</button>
+    </div>
+  </header>
+
+  <main>
+    <noscript><p class="noscript-warning">ColdSnap Plan needs JavaScript for its offline calculations. Enable JavaScript to use the planner. No network service is required.</p></noscript>
+    <section class="emergency-boundary" aria-labelledby="boundary-title">
+      <h2 id="boundary-title">Emergency boundary</h2>
+      <div>
+        <p><strong>ColdSnap Plan is an educational planning and preparedness tool.</strong> It is not medical advice, does not contact emergency services, and is not a substitute for 911 emergency dispatch, a clinician, a pharmacist, local emergency management, or utility instructions.</p>
+        <p>If someone has confusion, slurred speech, loss of coordination, chest pain, severe breathing trouble, signs of carbon-monoxide poisoning, or another life-threatening emergency, call 911 now.</p>
+      </div>
+    </section>
+
+    <div class="workspace" id="planner">
+      <form class="intake" id="profileForm" aria-label="Household winter risk intake">
+        <div class="form-intro">
+          <h2>Household intake</h2>
+          <p>Answer six questions. Calculations stay in this browser unless you export or bookmark them.</p>
+        </div>
+
+        <fieldset class="question-block">
+          <legend>1. Who is in the household?</legend>
+          <div class="control-grid two-up">
+            <label class="field" for="occupants">
+              <span>Occupants</span>
+              <input id="occupants" name="occupants" type="number" value="3" min="1" max="20" step="1" inputmode="numeric" required>
+              <small>People staying in the home.</small>
+            </label>
+            <div class="check-stack" role="group" aria-label="Household vulnerability">
+              <label class="check-control" for="infants">
+                <input id="infants" name="infants" type="checkbox">
+                <span>Infant or child under 2</span>
+              </label>
+              <label class="check-control" for="elderly">
+                <input id="elderly" name="elderly" type="checkbox">
+                <span>Older adult or medically fragile person</span>
+              </label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="question-block">
+          <legend>2. How cold is the exposure?</legend>
+          <div class="control-grid three-up">
+            <label class="field" for="outdoorF">
+              <span>Outdoor temperature</span>
+              <input id="outdoorF" name="outdoorF" type="number" value="20" min="-60" max="80" step="1" inputmode="decimal" required>
+              <small>Degrees F during the cold snap.</small>
+            </label>
+            <label class="field" for="indoorStartF">
+              <span>Indoor temperature at hour zero</span>
+              <input id="indoorStartF" name="indoorStartF" type="number" value="68" min="30" max="90" step="1" inputmode="decimal" required>
+              <small>Degrees F before heat loss begins.</small>
+            </label>
+            <label class="field" for="windMph">
+              <span>Wind speed</span>
+              <input id="windMph" name="windMph" type="number" value="10" min="0" max="150" step="1" inputmode="decimal" required>
+              <small>Miles per hour for wind chill.</small>
+            </label>
+            <label class="field span-three" for="insulationTier">
+              <span>Insulation tier</span>
+              <select id="insulationTier" name="insulationTier">
+                <option value="poor">Low insulation, about R-9</option>
+                <option value="average" selected>Typical insulation, about R-19</option>
+                <option value="good">High insulation, about R-30</option>
+              </select>
+              <small>The thermal model converts this tier to a transparent time constant.</small>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="question-block">
+          <legend>3. What heat is available?</legend>
+          <div class="control-grid two-up">
+            <label class="field" for="heatingType">
+              <span>Primary heat</span>
+              <select id="heatingType" name="heatingType">
+                <option value="heat-pump" selected>Electric heat pump</option>
+                <option value="gas-furnace">Gas furnace</option>
+                <option value="space-heater">Electric space heater</option>
+              </select>
+              <small>The outage model assumes primary heat stops at hour zero.</small>
+            </label>
+            <label class="field" for="backupHeat">
+              <span>Backup heat</span>
+              <select id="backupHeat" name="backupHeat">
+                <option value="none" selected>No backup heat</option>
+                <option value="fireplace">Wood fireplace</option>
+                <option value="generator">Portable generator</option>
+              </select>
+              <small>Fuel-burning devices require strict carbon-monoxide controls.</small>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="question-block">
+          <legend>4. How exposed are water and pipes?</legend>
+          <div class="control-grid three-up">
+            <label class="field" for="pipeLocation">
+              <span>Most vulnerable pipe location</span>
+              <select id="pipeLocation" name="pipeLocation">
+                <option value="interior-wall" selected>Interior wall</option>
+                <option value="exterior-wall">Exterior wall</option>
+                <option value="uninsulated-crawlspace">Uninsulated crawl space</option>
+              </select>
+              <small>Use the coldest pipe you know about.</small>
+            </label>
+            <label class="field" for="pipeVulnerability">
+              <span>Pipe vulnerability</span>
+              <select id="pipeVulnerability" name="pipeVulnerability">
+                <option value="low">Low</option>
+                <option value="moderate" selected>Moderate</option>
+                <option value="high">High</option>
+              </select>
+              <small>High means exposed, poorly insulated, or previously frozen.</small>
+            </label>
+            <label class="field" for="waterSupply">
+              <span>Water supply</span>
+              <select id="waterSupply" name="waterSupply">
+                <option value="municipal" selected>Municipal water</option>
+                <option value="well">Electric well pump</option>
+                <option value="bottled">Mostly stored or bottled water</option>
+              </select>
+              <small>Well pumps usually stop during a power outage.</small>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="question-block">
+          <legend>5. What care and communications need power?</legend>
+          <div class="control-grid two-up">
+            <label class="field" for="medicalDevice">
+              <span>Powered medical device</span>
+              <select id="medicalDevice" name="medicalDevice">
+                <option value="none" selected>No powered medical device</option>
+                <option value="cpap">CPAP</option>
+                <option value="oxygen">Oxygen concentrator</option>
+                <option value="both">CPAP and oxygen concentrator</option>
+              </select>
+              <small>Use the device label or manual for exact power needs.</small>
+            </label>
+            <label class="field" for="batteryWh">
+              <span>Backup battery capacity</span>
+              <input id="batteryWh" name="batteryWh" type="number" value="0" min="0" max="20000" step="10" inputmode="decimal" required>
+              <small>Usable watt-hours. Enter 0 if there is no backup battery.</small>
+            </label>
+            <label class="field" id="cpapWattsField" for="cpapWatts" hidden>
+              <span>CPAP watts</span>
+              <input id="cpapWatts" name="cpapWatts" type="number" value="35" min="0" max="300" step="1" inputmode="decimal">
+              <small>Planning default is editable.</small>
+            </label>
+            <label class="field" id="cpapHoursField" for="cpapHoursPerDay" hidden>
+              <span>CPAP hours per day</span>
+              <input id="cpapHoursPerDay" name="cpapHoursPerDay" type="number" value="8" min="0" max="24" step="0.5" inputmode="decimal">
+              <small>Usually sleep hours only.</small>
+            </label>
+            <label class="field" id="oxygenWattsField" for="oxygenWatts" hidden>
+              <span>Oxygen concentrator watts</span>
+              <input id="oxygenWatts" name="oxygenWatts" type="number" value="120" min="0" max="1000" step="1" inputmode="decimal">
+              <small>Check the exact device label.</small>
+            </label>
+            <label class="field" id="oxygenHoursField" for="oxygenHoursPerDay" hidden>
+              <span>Oxygen hours per day</span>
+              <input id="oxygenHoursPerDay" name="oxygenHoursPerDay" type="number" value="24" min="0" max="24" step="0.5" inputmode="decimal">
+              <small>Use the schedule directed by the care team.</small>
+            </label>
+            <label class="field" for="phoneCount">
+              <span>Phones to recharge</span>
+              <input id="phoneCount" name="phoneCount" type="number" value="1" min="0" max="20" step="1" inputmode="numeric">
+              <small>Count one full charge per phone per day.</small>
+            </label>
+            <label class="field" for="phoneWhPerCharge">
+              <span>Watt-hours per phone charge</span>
+              <input id="phoneWhPerCharge" name="phoneWhPerCharge" type="number" value="12" min="1" max="40" step="1" inputmode="decimal">
+              <small>Twelve watt-hours is a conservative editable planning value.</small>
+            </label>
+            <div class="check-stack" role="group" aria-label="Emergency radio">
+              <label class="check-control" for="radio">
+                <input id="radio" name="radio" type="checkbox">
+                <span>Battery-powered emergency radio</span>
+              </label>
+              <label class="check-control" for="refrigeratedMeds">
+                <input id="refrigeratedMeds" name="refrigeratedMeds" type="checkbox">
+                <span>Refrigerated medication</span>
+              </label>
+            </div>
+            <div class="control-grid two-up nested" id="radioPowerFields" hidden>
+              <label class="field" for="radioWatts">
+                <span>Radio watts</span>
+                <input id="radioWatts" name="radioWatts" type="number" value="4" min="0" max="50" step="0.5" inputmode="decimal">
+              </label>
+              <label class="field" for="radioHoursPerDay">
+                <span>Radio hours per day</span>
+                <input id="radioHoursPerDay" name="radioHoursPerDay" type="number" value="2" min="0" max="24" step="0.5" inputmode="decimal">
+              </label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="question-block">
+          <legend>6. What affects relocation?</legend>
+          <div class="control-grid two-up">
+            <label class="field" for="transportation">
+              <span>Transportation</span>
+              <select id="transportation" name="transportation">
+                <option value="reliable" selected>Reliable transport</option>
+                <option value="limited">Limited transport</option>
+                <option value="none">No reliable transport</option>
+              </select>
+              <small>Use the safest realistic option during ice or extreme cold.</small>
+            </label>
+            <div class="check-stack" role="group" aria-label="Pets and animals">
+              <label class="check-control" for="pets">
+                <input id="pets" name="pets" type="checkbox">
+                <span>Pets or animals need evacuation supplies</span>
+              </label>
+            </div>
+          </div>
+        </fieldset>
+      </form>
+
+      <div class="results-column" aria-label="Calculated plan results">
+        <section class="risk-panel" aria-labelledby="summary-title">
+          <h2 id="summary-title">Readiness summary</h2>
+          <div class="metric-grid">
+            <article class="metric score-metric">
+              <h3>Warming-center trigger score</h3>
+              <p class="metric-value"><output id="scoreValue">0</output><span class="metric-unit">/100</span></p>
+              <p class="metric-note" id="scoreLevel">Prepare at home</p>
+            </article>
+            <article class="metric">
+              <h3>Indoor temperature at 24 h</h3>
+              <p class="metric-value"><output id="indoor24Value">0</output><span class="metric-unit">F</span></p>
+              <p class="metric-note" id="thermalTau">Time constant 0 h</p>
+            </article>
+            <article class="metric">
+              <h3>Pipe freeze countdown</h3>
+              <p class="metric-value"><output id="pipeCountdownValue">0</output></p>
+              <p class="metric-note" id="pipeDetail">Interior wall</p>
+            </article>
+            <article class="metric">
+              <h3>Critical battery autonomy</h3>
+              <p class="metric-value"><output id="batteryAutonomyValue">0</output></p>
+              <p class="metric-note" id="batteryDetail">No load selected</p>
+            </article>
+            <article class="metric">
+              <h3>Wind chill</h3>
+              <p class="metric-value"><output id="windChillValue">0</output><span class="metric-unit">F</span></p>
+              <p class="metric-note" id="frostbiteZone">Low exposure risk</p>
+            </article>
+          </div>
+          <div class="score-reasons">
+            <h3>Score factors</h3>
+            <ul id="scoreFactors"></ul>
+          </div>
+        </section>
+
+        <section class="chart-panel" aria-labelledby="thermal-chart-heading">
+          <div class="panel-heading">
+            <h2 id="thermal-chart-heading">Indoor thermal decay</h2>
+            <p id="thermalNarrative"></p>
+          </div>
+          <div class="chart-frame" id="thermalChart"></div>
+          <p class="model-note">Model. T(t) = T_out + (T_0 - T_out) * exp(-t/tau), with tau equal to the selected R-value tier times 0.85 hours. It assumes primary heat stops at hour zero and treats the home as one thermal zone.</p>
+        </section>
+
+        <section class="chart-panel" aria-labelledby="battery-chart-heading">
+          <div class="panel-heading">
+            <h2 id="battery-chart-heading">Battery depletion</h2>
+            <p id="batteryNarrative"></p>
+          </div>
+          <div class="chart-frame" id="batteryChart"></div>
+          <p class="model-note">Model. Daily watt-hours are divided across 24 hours. Inverter losses, surge power, cold derating, and battery chemistry are not included, so real autonomy can be lower.</p>
+        </section>
+      </div>
+    </div>
+
+    <section class="safety-section" id="safety" aria-labelledby="safety-title">
+      <h2 id="safety-title">Offline safety decision tree</h2>
+      <div class="decision-layout">
+        <div>
+          <h3>Personalized triage</h3>
+          <ol class="decision-list" id="decisionList"></ol>
+        </div>
+        <div class="reference-stack">
+          <details open>
+            <summary>Carbon-monoxide safety</summary>
+            <ul>
+              <li>Never use a generator, grill, camp stove, or fuel-burning heater inside a home, garage, basement, crawl space, or near open windows.</li>
+              <li>Use portable generators outdoors only, at least 20 feet from doors, windows, and vents, with exhaust pointed away from the building.</li>
+              <li>Never use a gas oven or stovetop to heat a home.</li>
+              <li>Leave immediately and call 911 if a carbon-monoxide alarm sounds or someone has headache, dizziness, weakness, upset stomach, vomiting, chest pain, or confusion.</li>
+            </ul>
+          </details>
+          <details>
+            <summary>Hypothermia and frostbite warning signs</summary>
+            <ul>
+              <li>Hypothermia warning signs include intense shivering, confusion, slurred speech, clumsiness, very low energy, and unusual drowsiness.</li>
+              <li>Frostbite warning signs include numbness, white or grayish skin, firm or waxy skin, and loss of feeling in fingers, toes, ears, or nose.</li>
+              <li>Call 911 for severe symptoms. Move the person to a warmer place and remove wet clothing while waiting for help.</li>
+              <li>Wind-chill time zones in this app are conservative planning zones, not personal medical predictions.</li>
+            </ul>
+          </details>
+          <details>
+            <summary>Pipe drip and main-shutoff checklist</summary>
+            <ul>
+              <li>Before hard cold, locate the main water shutoff and keep the needed tool beside it.</li>
+              <li>Open cabinets at vulnerable sinks so room air reaches plumbing.</li>
+              <li>Use a small cold-water drip on vulnerable faucets when the freeze countdown is short.</li>
+              <li>If flow stops, shut off the affected supply line. Do not use an open flame to thaw pipe.</li>
+              <li>If a pipe bursts, close the main shutoff, avoid wet electrical areas, and follow local utility guidance.</li>
+            </ul>
+          </details>
+          <details>
+            <summary>Evidence and formula sources</summary>
+            <p>Calculations use the National Weather Service wind-chill formula, Newton's law of cooling with a transparent household time constant, and conservative planning thresholds informed by public CDC, Ready.gov, and National Weather Service winter safety guidance. The model is educational and does not use live weather, home sensor, utility, or dispatch data.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="checklist-section" id="checklist" aria-labelledby="checklist-title">
+      <div class="checklist-topline">
+        <h2 id="checklist-title">72-hour action checklist</h2>
+        <p class="checklist-progress" id="checklistProgress" aria-live="polite">0 of 0 complete</p>
+      </div>
+      <div class="checklist-columns" id="checklistColumns"></div>
+    </section>
+
+    <section class="data-tools" id="data-tools" aria-labelledby="data-title">
+      <h2 id="data-title">Save, restore, and print</h2>
+      <div class="tool-grid">
+        <div class="tool-copy">
+          <p>The planner updates the URL hash as a local bookmark and saves to this browser's local storage. JSON export creates a file you can store or move to another device. No account or network service is used.</p>
+          <p class="privacy-note">A bookmark contains the household answers in the link. Treat it like personal information before sharing it.</p>
+        </div>
+        <div class="button-row" aria-label="Data actions">
+          <button type="button" id="exportButton">Download JSON</button>
+          <button type="button" id="importButton">Import JSON</button>
+          <input class="visually-hidden" id="importFile" type="file" accept="application/json,.json" aria-label="Import a ColdSnap Plan JSON file" tabindex="-1">
+          <button type="button" id="bookmarkButton">Copy bookmark link</button>
+          <button type="button" id="printButton">Print action card</button>
+          <button type="button" class="danger-button" id="resetButton">Reset planner</button>
+        </div>
+      </div>
+      <p class="status-line" id="dataStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="print-card" id="printCard" aria-labelledby="print-card-title">
+      <h2 id="print-card-title">Fridge and go-bag action card</h2>
+      <div id="printCardBody"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>ColdSnap Plan is a static offline planner. It does not provide medical advice, emergency dispatch, live weather, or utility outage predictions.</p>
+  </footer>
+</body>
+</html>
